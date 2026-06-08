@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채용 적합성 분석기 — ChatGPT AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="채용분석기">
+<meta name="theme-color" content="#10A37F">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F5F5F0;
+    --surface: #FFFFFF;
+    --surface2: #EEEDE8;
+    --border: #E0DDD6;
+    --border2: #C8C5BC;
+    --text: #1C1C1A;
+    --text2: #6A6860;
+    --text3: #9C9990;
+    --accent: #10A37F;
+    --accent-light: #E8F8F4;
+    --accent-dark: #0A7A60;
+    --green: #0A7A60;
+    --green-light: #E8F8F4;
+    --red: #C0392B;
+    --red-light: #FDECEA;
+    --amber: #7A5000;
+    --amber-light: #FEF6E4;
+    --mono: 'DM Mono', monospace;
+    --sans: 'Noto Sans KR', sans-serif;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .page {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  .app-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    gap: 1rem;
+  }
+  .app-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .app-subtitle {
+    font-size: 0.875rem;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid #B2E8DA;
+  }
+  .ai-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.75); }
+  }
+
+  /* API Key Banner */
+  .api-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .api-banner-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .api-icon {
+    width: 38px; height: 38px;
+    border-radius: 9px;
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .api-banner label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .api-banner-desc {
+    font-size: 0.8rem;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+  .api-banner-desc a { color: var(--accent-dark); }
+  .api-input-row { display: flex; gap: 8px; }
+  .api-input {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .api-input:focus { border-color: var(--accent); }
+  .btn-save {
+    padding: 9px 18px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .btn-save:hover { background: var(--accent-dark); }
+  .key-status {
+    font-size: 0.75rem;
+    margin-top: 7px;
+  }
+  .key-status.ok { color: var(--green); font-weight: 500; }
+  .key-status.empty { color: var(--text3); }
+  .key-status.error { color: var(--red); }
+
+  /* Model selector */
+  .model-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .model-row label {
+    font-size: 0.78rem;
+    color: var(--text2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  select {
+    flex: 1;
+    padding: 7px 10px;
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    cursor: pointer;
+  }
+  select:focus { border-color: var(--accent); }
+  .model-note {
+    font-size: 0.72rem;
+    color: var(--text3);
+  }
+
+  /* Step Tabs */
+  .step-tabs {
+    display: flex;
+    background: var(--surface2);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 2rem;
+  }
+  .step-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text3);
+    background: transparent;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .step-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .step-tab.done { color: var(--green); }
+  .step-num {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text2);
+    font-size: 0.7rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .step-tab.active .step-num { background: var(--accent); color: #fff; }
+  .step-tab.done .step-num { background: var(--green); color: #fff; }
+
+  /* Panel */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    margin-bottom: 1.1rem;
+  }
+
+  /* Form */
+  .field { margin-bottom: 1.2rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+  input[type="text"] {
+    width: 100%;
+    padding: 10px 14px;
+    font-family: var(--sans);
+    font-size: 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 12px 14px;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    resize: vertical;
+    line-height: 1.7;
+    transition: border-color 0.15s;
+  }
+  textarea:focus { border-color: var(--accent); }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+  .btn {
+    padding: 10px 22px;
+    font-family: var(--sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: var(--radius);
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary:disabled { background: var(--border2); color: var(--text3); cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  /* Loading */
+  .loading-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    display: none;
+  }
+  .loading-card.show { display: block; }
+  .loading-spinner {
+    width: 38px; height: 38px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+    margin: 0 auto 1.25rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-msg { font-size: 0.9rem; color: var(--text2); margin-bottom: 4px; }
+  .loading-sub { font-size: 0.78rem; color: var(--text3); }
+  .loading-steps {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    margin-top: 1.5rem;
+  }
+  .loading-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border2);
+    transition: background 0.3s;
+  }
+  .loading-dot.active { background: var(--accent); }
+
+  /* Report */
+  .report { display: none; }
+  .report.show { display: block; }
+
+  .report-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .report-meta {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+  .report-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .score-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+  .score-tile {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+  }
+  .score-tile .s-label {
+    font-size: 0.7rem;
+    color: var(--text3);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .score-tile .s-val {
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .score-tile.main .s-val { color: var(--accent); }
+  .score-tile.good .s-val { color: var(--green); }
+  .score-tile.warn .s-val { color: var(--red); }
+
+  .verdict-box {
+    border-radius: var(--radius-lg);
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    border-left: 4px solid;
+  }
+  .verdict-box.recommend { background: var(--green-light); border-color: var(--green); }
+  .verdict-box.caution   { background: var(--amber-light); border-color: #D4880A; }
+  .verdict-box.decline   { background: var(--red-light);   border-color: var(--red); }
+  .verdict-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 5px;
+  }
+  .verdict-box.recommend .verdict-label { color: var(--green); }
+  .verdict-box.caution   .verdict-label { color: var(--amber); }
+  .verdict-box.decline   .verdict-label { color: var(--red); }
+  .verdict-text { font-size: 0.875rem; line-height: 1.7; color: var(--text); }
+
+  .section-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .section-head {
+    padding: 11px 16px;
+    background: var(--surface2);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-body { padding: 14px 16px; }
+
+  .match-item { margin-bottom: 11px; }
+  .match-item:last-child { margin-bottom: 0; }
+  .match-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+  .match-label { font-size: 0.85rem; }
+  .match-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 12px;
+  }
+  .match-badge.met   { background: var(--green-light); color: var(--green); }
+  .match-badge.unmet { background: var(--red-light);   color: var(--red); }
+  .bar-bg { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.9s cubic-bezier(0.25,0.46,0.45,0.94); }
+
+  .item-list { list-style: none; }
+  .item-list li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+  .item-list li:last-child { border-bottom: none; padding-bottom: 0; }
+  .item-list li:first-child { padding-top: 0; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
+  .dot.pro { background: var(--green); }
+  .dot.con { background: var(--red); }
+  .q-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--accent-dark);
+    flex-shrink: 0;
+    margin-top: 3px;
+    min-width: 22px;
+  }
+
+  .export-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .app-header, .step-tabs, .api-banner, .export-row { display: none !important; }
+    .report { display: block !important; }
+    .section-block { border: 1px solid #ddd; break-inside: avoid; }
+  }
+  @media (max-width: 520px) {
+    .score-grid { grid-template-columns: 1fr 1fr; }
+    .score-tile.main { grid-column: span 2; }
+    .step-tab .step-label { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div>
+      <h1 class="app-title">채용 적합성 분석기</h1>
+      <p class="app-subtitle">이력서와 채용공고를 분석하여 채용 보고서를 자동 생성합니다</p>
+    </div>
+    <div class="ai-badge">
+      <span class="ai-dot"></span>
+      ChatGPT AI
+    </div>
+  </div>
+
+  <!-- API Key Banner -->
+  <div class="api-banner">
+    <div class="api-banner-top">
+      <div class="api-icon">🔑</div>
+      <div>
+        <label>OpenAI API 키</label>
+        <div class="api-banner-desc">
+          <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>에서 발급 · 소량 유료 (분석 1회 약 $0.01 미만)
+        </div>
+      </div>
+    </div>
+    <div class="api-input-row">
+      <input type="password" class="api-input" id="api-key-input" placeholder="sk-proj-...">
+      <button class="btn-save" onclick="saveKey()">저장</button>
+    </div>
+    <div class="key-status empty" id="key-status">API 키를 입력하고 저장하세요</div>
+    <div class="model-row">
+      <label for="model-select">모델 선택</label>
+      <select id="model-select">
+        <option value="gpt-4o-mini">GPT-4o mini — 빠르고 저렴 (추천)</option>
+        <option value="gpt-4o">GPT-4o — 고성능</option>
+        <option value="gpt-4-turbo">GPT-4 Turbo</option>
+      </select>
+      <span class="model-note">잘 모르면 mini 권장</span>
+    </div>
+  </div>
+
+  <!-- Step Tabs -->
+  <div class="step-tabs">
+    <button class="step-tab active" onclick="goStep(0)" id="tab0">
+      <span class="step-num" id="sn0">1</span>
+      <span class="step-label">이력서 입력</span>
+    </button>
+    <button class="step-tab" onclick="goStep(1)" id="tab1">
+      <span class="step-num" id="sn1">2</span>
+      <span class="step-label">채용공고 입력</span>
+    </button>
+    <button class="step-tab" onclick="goStep(2)" id="tab2">
+      <span class="step-num" id="sn2">3</span>
+      <span class="step-label">분석 보고서</span>
+    </button>
+  </div>
+
+  <!-- Panel 0: Resume -->
+  <div class="panel active" id="panel0">
+    <div class="card">
+      <div class="card-title">후보자 정보</div>
+      <div class="field">
+        <label for="candidate-name">후보자 이름 (선택)</label>
+        <input type="text" id="candidate-name" placeholder="예) 홍길동">
+      </div>
+      <div class="field">
+        <label for="resume-text">이력서 내용 *</label>
+        <textarea id="resume-text" placeholder="이력서 전문을 붙여넣어 주세요.
+
+예시:
+• 이름: 홍길동
+• 경력: 5년
+• 학력: ○○대학교 컴퓨터공학과
+• 주요 경험: React, Node.js 개발, 스타트업 CTO 경험
+• 자격증: AWS Solutions Architect
+• 성과: MAU 50만 서비스 개발 리드..."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="nextStep(0)">다음 단계 →</button>
+    </div>
+  </div>
+
+  <!-- Panel 1: JD -->
+  <div class="panel" id="panel1">
+    <div class="card">
+      <div class="card-title">채용공고 정보</div>
+      <div class="field">
+        <label for="job-title">포지션명 (선택)</label>
+        <input type="text" id="job-title" placeholder="예) 시니어 프론트엔드 개발자">
+      </div>
+      <div class="field">
+        <label for="jd-text">채용공고 내용 *</label>
+        <textarea id="jd-text" placeholder="채용공고 전문을 붙여넣어 주세요.
+
+예시:
+[포지션] 시니어 프론트엔드 개발자
+[주요업무] React 기반 서비스 개발 및 성능 최적화
+[자격요건] 경력 5년 이상, TypeScript 능숙, 팀 리드 경험
+[우대사항] Next.js 경험, 대용량 트래픽 처리 경험..."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goStep(0)">← 이전</button>
+      <button class="btn btn-primary" onclick="analyze()">✦ AI 분석 시작</button>
+    </div>
+  </div>
+
+  <!-- Panel 2: Report -->
+  <div class="panel" id="panel2">
+
+    <div class="loading-card" id="loading-card">
+      <div class="loading-spinner"></div>
+      <div class="loading-msg" id="loading-msg">이력서와 채용공고를 분석하는 중입니다...</div>
+      <div class="loading-sub" id="loading-model-tag"></div>
+      <div class="loading-steps">
+        <div class="loading-dot active" id="ld0"></div>
+        <div class="loading-dot" id="ld1"></div>
+        <div class="loading-dot" id="ld2"></div>
+        <div class="loading-dot" id="ld3"></div>
+      </div>
+    </div>
+
+    <div class="report" id="report-section">
+      <div class="report-header">
+        <div class="report-meta" id="report-meta"></div>
+        <div class="report-name" id="report-name"></div>
+      </div>
+
+      <div class="score-grid">
+        <div class="score-tile main">
+          <div class="s-label">종합 적합도</div>
+          <div class="s-val" id="sc-total">—</div>
+        </div>
+        <div class="score-tile good">
+          <div class="s-label">강점</div>
+          <div class="s-val" id="sc-pros">—</div>
+        </div>
+        <div class="score-tile warn">
+          <div class="s-label">보완점</div>
+          <div class="s-val" id="sc-cons">—</div>
+        </div>
+      </div>
+
+      <div id="verdict-area"></div>
+
+      <div class="section-block">
+        <div class="section-head">📋 요건 충족 현황</div>
+        <div class="section-body" id="match-body"></div>
+      </div>
+      <div class="section-block">
+        <div class="section-head">✅ 강점 (Pros)</div>
+        <div class="section-body" id="pros-body"></div>
+      </div>
+      <div class="section-block">
+        <div class="section-head">⚠️ 약점 및 우려사항 (Cons)</div>
+        <div class="section-body" id="cons-body"></div>
+      </div>
+      <div class="section-block">
+        <div class="section-head">💬 추천 인터뷰 질문</div>
+        <div class="section-body" id="questions-body"></div>
+      </div>
+      <div class="section-block">
+        <div class="section-head">📝 담당자 종합 의견</div>
+        <div class="section-body" id="summary-body"></div>
+      </div>
+
+      <div class="export-row">
+        <button class="btn btn-secondary" onclick="resetAll()">↺ 새 분석</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨 인쇄 / PDF</button>
+        <button class="btn btn-primary" id="copy-btn" onclick="copyReport()">⎘ 보고서 복사</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let apiKey = '';
+  let loadingTimer = null;
+  let loadingStep = 0;
+
+  const loadingMsgs = [
+    "이력서와 채용공고를 분석하는 중입니다...",
+    "핵심 역량을 매칭하는 중입니다...",
+    "강점과 약점을 평가하는 중입니다...",
+    "최종 보고서를 작성하는 중입니다..."
+  ];
+
+  function saveKey() {
+    const val = document.getElementById('api-key-input').value.trim();
+    if (!val) { alert('API 키를 입력해주세요.'); return; }
+    if (!val.startsWith('sk-')) {
+      document.getElementById('key-status').textContent = '⚠ OpenAI 키는 sk- 로 시작해야 합니다';
+      document.getElementById('key-status').className = 'key-status error';
+      return;
+    }
+    apiKey = val;
+    const st = document.getElementById('key-status');
+    st.textContent = '✓ API 키가 저장되었습니다';
+    st.className = 'key-status ok';
+  }
+
+  function goStep(n) {
+    [0,1,2].forEach(i => {
+      document.getElementById('panel'+i).classList.toggle('active', i===n);
+      document.getElementById('tab'+i).classList.toggle('active', i===n);
+    });
+  }
+
+  function nextStep(n) {
+    if (!document.getElementById('resume-text').value.trim()) {
+      alert('이력서 내용을 입력해주세요.'); return;
+    }
+    markDone(0);
+    goStep(n+1);
+  }
+
+  function markDone(n) {
+    document.getElementById('sn'+n).textContent = '✓';
+    document.getElementById('tab'+n).classList.add('done');
+  }
+
+  function resetAll() {
+    ['resume-text','jd-text','candidate-name','job-title'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('report-section').classList.remove('show');
+    [0,1,2].forEach(i => {
+      document.getElementById('sn'+i).textContent = i+1;
+      document.getElementById('tab'+i).classList.remove('done');
+    });
+    goStep(0);
+  }
+
+  function startLoadingAnim() {
+    loadingStep = 0;
+    updateDots();
+    loadingTimer = setInterval(() => {
+      loadingStep = (loadingStep + 1) % loadingMsgs.length;
+      document.getElementById('loading-msg').textContent = loadingMsgs[loadingStep];
+      updateDots();
+    }, 2200);
+  }
+
+  function updateDots() {
+    [0,1,2,3].forEach(i => document.getElementById('ld'+i).classList.toggle('active', i===loadingStep));
+  }
+
+  function stopLoadingAnim() { clearInterval(loadingTimer); }
+
+  async function analyze() {
+    const resume = document.getElementById('resume-text').value.trim();
+    const jd     = document.getElementById('jd-text').value.trim();
+    if (!resume) { alert('이력서 내용을 입력해주세요.'); goStep(0); return; }
+    if (!jd)     { alert('채용공고 내용을 입력해주세요.'); return; }
+    if (!apiKey) { alert('OpenAI API 키를 먼저 저장해주세요.'); return; }
+
+    const model = document.getElementById('model-select').value;
+
+    markDone(1);
+    goStep(2);
+    document.getElementById('loading-card').classList.add('show');
+    document.getElementById('report-section').classList.remove('show');
+    document.getElementById('loading-model-tag').textContent = model + ' 모델로 분석 중';
+    startLoadingAnim();
+
+    const systemPrompt = `당신은 15년 경력의 숙련된 채용 전문가입니다. 이력서와 채용공고를 분석하여 오직 JSON 형식으로만 응답합니다. 마크다운 코드블록(backtick)을 절대 사용하지 않고, JSON 텍스트만 반환합니다.`;
+
+    const userPrompt = `아래 이력서와 채용공고를 분석하여 정확히 다음 JSON 구조로만 응답하세요.
+
+이력서:
+${resume}
+
+채용공고:
+${jd}
+
+응답 JSON 구조:
+{
+  "score": 85,
+  "verdict": "recommend",
+  "verdict_reason": "채용 판정 이유를 2~3문장으로 작성",
+  "match_items": [
+    {"label": "요건 항목명", "met": true}
+  ],
+  "pros": ["강점 1", "강점 2", "강점 3"],
+  "cons": ["약점 1", "약점 2"],
+  "questions": ["면접 질문 1", "면접 질문 2", "면접 질문 3"],
+  "summary": "채용담당자를 위한 종합 의견 3~4문장. 핵심 가치와 기대효과 포함."
+}
+
+규칙:
+- verdict: "recommend"(80점+), "caution"(60~79점), "decline"(60점 미만) 중 하나
+- match_items: 채용공고 실제 요건 기반 3~6개
+- pros: 3~5개, cons: 2~4개, questions: 정확히 3개
+- 모든 내용은 한국어로 작성`;
+
+    try {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: model,
+          temperature: 0.3,
+          max_tokens: 1500,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user',   content: userPrompt }
+          ]
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error) {
+        throw new Error(data.error.message);
+      }
+
+      const raw = data.choices[0].message.content;
+      const result = JSON.parse(raw);
+      stopLoadingAnim();
+      renderReport(result, model);
+
+    } catch(e) {
+      stopLoadingAnim();
+      document.getElementById('loading-card').classList.remove('show');
+      let msg = e.message;
+      if (msg.includes('401')) msg = 'API 키가 올바르지 않습니다. 키를 확인해주세요.';
+      if (msg.includes('429')) msg = '요청이 너무 많습니다. 잠시 후 다시 시도해주세요.';
+      if (msg.includes('insufficient_quota')) msg = 'OpenAI 크레딧이 부족합니다. platform.openai.com에서 충전해주세요.';
+      alert('오류: ' + msg);
+      goStep(1);
+    }
+  }
+
+  function renderReport(r, model) {
+    document.getElementById('loading-card').classList.remove('show');
+
+    const name = document.getElementById('candidate-name').value || '후보자';
+    const pos  = document.getElementById('job-title').value || '해당 포지션';
+    const now  = new Date().toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'});
+
+    document.getElementById('report-meta').textContent = `분석일: ${now}  ·  ${model}`;
+    document.getElementById('report-name').textContent = `${name}  ·  ${pos}`;
+
+    document.getElementById('sc-total').textContent = r.score + '점';
+    document.getElementById('sc-pros').textContent  = r.pros.length + '개';
+    document.getElementById('sc-cons').textContent  = r.cons.length + '개';
+
+    const vMap = {
+      recommend: { cls: 'recommend', label: '✅ 채용 추천' },
+      caution:   { cls: 'caution',   label: '⚠️ 조건부 추천' },
+      decline:   { cls: 'decline',   label: '❌ 재검토 필요' }
+    };
+    const v = vMap[r.verdict] || vMap.caution;
+    document.getElementById('verdict-area').innerHTML = `
+      <div class="verdict-box ${v.cls}">
+        <div class="verdict-label">${v.label}</div>
+        <div class="verdict-text">${r.verdict_reason}</div>
+      </div>`;
+
+    document.getElementById('match-body').innerHTML = r.match_items.map(item => `
+      <div class="match-item">
+        <div class="match-row">
+          <span class="match-label">${item.label}</span>
+          <span class="match-badge ${item.met?'met':'unmet'}">${item.met?'충족':'미충족'}</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill" style="width:${item.met?100:18}%;background:${item.met?'#0A7A60':'#C0392B'};"></div>
+        </div>
+      </div>`).join('');
+
+    document.getElementById('pros-body').innerHTML =
+      `<ul class="item-list">${r.pros.map(p=>`<li><span class="dot pro"></span><span>${p}</span></li>`).join('')}</ul>`;
+
+    document.getElementById('cons-body').innerHTML =
+      `<ul class="item-list">${r.cons.map(c=>`<li><span class="dot con"></span><span>${c}</span></li>`).join('')}</ul>`;
+
+    document.getElementById('questions-body').innerHTML =
+      `<ul class="item-list">${r.questions.map((q,i)=>`<li><span class="q-num">Q${i+1}</span><span>${q}</span></li>`).join('')}</ul>`;
+
+    document.getElementById('summary-body').innerHTML =
+      `<p style="font-size:0.875rem;line-height:1.75;">${r.summary}</p>`;
+
+    markDone(2);
+    document.getElementById('report-section').classList.add('show');
+    setTimeout(() => document.getElementById('report-section').scrollIntoView({behavior:'smooth',block:'start'}), 100);
+  }
+
+  function copyReport() {
+    const name    = document.getElementById('candidate-name').value || '후보자';
+    const pos     = document.getElementById('job-title').value || '해당 포지션';
+    const now     = new Date().toLocaleDateString('ko-KR', {year:'numeric',month:'long',day:'numeric'});
+    const score   = document.getElementById('sc-total').textContent;
+    const verdict = document.querySelector('.verdict-label')?.textContent || '';
+    const vText   = document.querySelector('.verdict-text')?.textContent || '';
+    const pros    = document.getElementById('pros-body').innerText;
+    const cons    = document.getElementById('cons-body').innerText;
+    const qs      = document.getElementById('questions-body').innerText;
+    const summary = document.getElementById('summary-body').innerText;
+    const model   = document.getElementById('model-select').value;
+
+    const text = [
+      '══════════════════════════════',
+      '    채용 적합성 분석 보고서',
+      '══════════════════════════════',
+      `분석일: ${now}`,
+      `후보자: ${name}`,
+      `포지션: ${pos}`,
+      `종합 적합도: ${score}`,
+      `사용 모델: ${model}`,
+      '',
+      `[판정] ${verdict}`,
+      vText,
+      '',
+      '[강점 (Pros)]',
+      pros,
+      '',
+      '[약점 및 우려사항 (Cons)]',
+      cons,
+      '',
+      '[추천 인터뷰 질문]',
+      qs,
+      '',
+      '[종합 의견]',
+      summary,
+      '══════════════════════════════',
+      '    by ChatGPT AI 채용 분석기',
+      '══════════════════════════════'
+    ].join('\n');
+
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copy-btn');
+      const orig = btn.textContent;
+      btn.textContent = '✓ 복사됨!';
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    });
+  }
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js")
+    .then(() => console.log("SW registered"))
+    .catch(e => console.log("SW error", e));
+}
+// API 키 localStorage 자동 복원
+window.addEventListener("DOMContentLoaded", () => {
+  const saved = localStorage.getItem("openai_api_key");
+  if (saved) {
+    document.getElementById("api-key-input").value = saved;
+    apiKey = saved;
+    const st = document.getElementById("key-status");
+    st.textContent = "✓ 저장된 API 키가 복원되었습니다";
+    st.className = "key-status ok";
+  }
+});
+// saveKey 오버라이드: localStorage에도 저장
+const _origSave = window.saveKey;
+window.saveKey = function() {
+  const val = document.getElementById("api-key-input").value.trim();
+  if (!val) { alert("API 키를 입력해주세요."); return; }
+  if (!val.startsWith("sk-")) {
+    document.getElementById("key-status").textContent = "⚠ OpenAI 키는 sk- 로 시작해야 합니다";
+    document.getElementById("key-status").className = "key-status error";
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem("openai_api_key", val);
+  const st = document.getElementById("key-status");
+  st.textContent = "✓ API 키가 저장되었습니다 (앱 재시작 후에도 유지)";
+  st.className = "key-status ok";
+};
+</script>
+</body>
+</html>
